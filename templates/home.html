@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Trading Platform - Home{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Welcome to Stock Scope</h1>
+    <p>Learn to trade stocks with virtual money and real time data analysis.</p>
+    <div class="hero-buttons">
+        <a href="{{ url_for('signup') }}" class="hero-btn primary">Get Started</a>
+        <a href="{{ url_for('login') }}" class="hero-btn secondary">Login</a>
+    </div>
+</div>
+
+<section class="features">
+    <div class="container">
+        <h2>Why Choose Our Platform?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-chart-line"></i>
+                <h3>Real-Time Trading</h3>
+                <p>Experience live stock trading with real market data and instant order execution.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Risk-Free Learning</h3>
+                <p>Practice trading with virtual money. No real financial risk involved.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-users-cog"></i>
+                <h3>Admin Management</h3>
+                <p>Comprehensive admin panel for user management and platform oversight.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-chart-pie"></i>
+                <h3>Portfolio Tracking</h3>
+                <p>Monitor your investments with detailed portfolio analytics and performance metrics.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-bell"></i>
+                <h3>Email Notifications</h3>
+                <p>Get notified about your trades and important platform updates via email.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-mobile-alt"></i>
+                <h3>Responsive Design</h3>
+                <p>Access your trading dashboard from any device - desktop, tablet, or mobile.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="stats">
+    <div class="container">
+        <h2>Platform Statistics</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">$10,000</div>
+                <div class="stat-label">Starting Balance</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">8</div>
+                <div class="stat-label">Available Stocks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Market Access</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">AWS</div>
+                <div class="stat-label">Cloud Hosting</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="container">
+        <h2>Ready to Start Trading?</h2>
+        <p>Join thousands of users learning to trade stocks in a safe environment.</p>
+        <a href="{{ url_for('signup') }}" class="cta-btn">Create Free Account</a>
+    </div>
+</section>
+{% endblock %}

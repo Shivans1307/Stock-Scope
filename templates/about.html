@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Stock Trading Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .about-container {
+            max-width: 900px;
+            margin: 80px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .about-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .about-header h1 {
+            font-size: 2.5rem;
+            color: #1f2937;
+            margin-bottom: 15px;
+        }
+        
+        .about-header p {
+            font-size: 1.2rem;
+            color: #6b7280;
+        }
+        
+        .about-section {
+            margin-bottom: 40px;
+        }
+        
+        .about-section h2 {
+            font-size: 1.8rem;
+            color: #2563eb;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .about-section p {
+            line-height: 1.8;
+            color: #4b5563;
+            margin-bottom: 15px;
+        }
+        
+        .features-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .features-list li {
+            padding: 12px 0;
+            color: #4b5563;
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+        
+        .features-list li i {
+            color: #10b981;
+            margin-top: 3px;
+        }
+        
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .tech-item {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .tech-item i {
+            font-size: 2rem;
+            color: #2563eb;
+            margin-bottom: 10px;
+        }
+        
+        .cta-box {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 50px;
+        }
+        
+        .cta-box h3 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+        
+        .cta-box p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 25px;
+        }
+        
+        .cta-btn {
+            background: white;
+            color: #2563eb;
+            padding: 15px 35px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+            transition: transform 0.3s ease;
+        }
+        
+        .cta-btn:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                <img src="{{ url_for('static', filename='logo.svg') }}" alt="Stock Scope Logo" class="logo-img-nav">
+                <span>Stock Scope</span>
+            </a>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}"><i class="fas fa-home"></i> Home</a>
+                <a href="{{ url_for('login') }}"><i class="fas fa-sign-in-alt"></i> Login</a>
+                <a href="{{ url_for('signup') }}" class="btn-primary"><i class="fas fa-user-plus"></i> Sign Up</a>
+                <a href="{{ url_for('admin_login') }}" class="btn-admin" style="margin-left: 10px;" title="Admin Access">
+                    <i class="fas fa-user-shield"></i> Admin
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <style>
+        .btn-admin {
+            background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+            color: white !important;
+            padding: 8px 16px !important;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .btn-admin:hover {
+            background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+    </style>
+
+    <div class="about-container">
+        <div class="about-header">
+            <h1><i class="fas fa-info-circle"></i> About Stock Scope</h1>
+            <p>Your Risk-Free Platform for Learning Stock Trading</p>
+        </div>
+
+        <div class="about-section">
+            <h2><i class="fas fa-lightbulb"></i> Our Mission</h2>
+            <p>
+                Stock Scope is a simulated stock trading platform designed to help aspiring investors learn 
+                the fundamentals of stock trading without risking real money and give real insights of market behaviour. Whether you're a complete 
+                beginner or looking to test new strategies, our platform provides a safe environment to 
+                practice and improve your investing skills.
+            </p>
+        </div>
+
+        <div class="about-section">
+            <h2><i class="fas fa-star"></i> Key Features</h2>
+            <ul class="features-list">
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <span><strong>Virtual Currency:</strong> Start with $10,000 in virtual money to build your portfolio</span>
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <span><strong>Real-Time Trading:</strong> Execute buy and sell orders instantly with live confirmation</span>
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <span><strong>Portfolio Management:</strong> Track your investments with detailed analytics and performance metrics</span>
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <span><strong>Transaction History:</strong> Review all your past trades with complete details</span>
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <span><strong>Popular Stocks:</strong> Trade major companies like Apple, Google, Microsoft, Tesla, and more</span>
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <span><strong>User-Friendly Interface:</strong> Clean, intuitive design that works on all devices</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="about-section">
+            <h2><i class="fas fa-graduation-cap"></i> Who Is This For?</h2>
+            <p>
+                This platform is perfect for:
+            </p>
+            <ul class="features-list">
+                <li><i class="fas fa-user"></i> <span>Beginners wanting to learn how stock trading works</span></li>
+                <li><i class="fas fa-user"></i> <span>Students studying finance or economics</span></li>
+                <li><i class="fas fa-user"></i> <span>Experienced traders testing new strategies</span></li>
+                <li><i class="fas fa-user"></i> <span>Anyone interested in understanding the stock market</span></li>
+            </ul>
+        </div>
+
+        <div class="about-section">
+            <h2><i class="fas fa-code"></i> Technology Stack</h2>
+            <p>Built with modern web technologies for a fast and reliable experience:</p>
+            <div class="tech-stack">
+                <div class="tech-item">
+                    <i class="fab fa-python"></i>
+                    <div>Python Flask</div>
+                </div>
+                <div class="tech-item">
+                    <i class="fab fa-html5"></i>
+                    <div>HTML5</div>
+                </div>
+                <div class="tech-item">
+                    <i class="fab fa-css3-alt"></i>
+                    <div>CSS3</div>
+                </div>
+                <div class="tech-item">
+                    <i class="fab fa-js"></i>
+                    <div>JavaScript</div>
+                </div>
+            </div>
+        </div>
+
+      
+
+        <div class="cta-box">
+            <h3>Ready to Start Learning?</h3>
+            <p>Create your free account today and get $10,000 virtual currency to begin your trading journey!</p>
+            <a href="{{ url_for('signup') }}" class="cta-btn">
+                <i class="fas fa-rocket"></i> Get Started Now
+            </a>
+        </div>
+    </div>
+
+    <footer style="background: #1f2937; color: white; padding: 30px 20px; text-align: center; margin-top: 60px;">
+        <p>&copy; 2026 Stock Scope. All rights reserved.</p>
+        <p style="margin-top: 10px; opacity: 0.7;">Educational Stock Trading real time analysis</p>
+    </footer>
+</body>
+</html>

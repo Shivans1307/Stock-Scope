@@ -1,0 +1,541 @@
+{% extends "base.html" %}
+
+{% block title %}Trade - Stock Trading Platform{% endblock %}
+
+{% block content %}
+<div class="trade-container">
+    <h1>Stock Trading</h1>
+
+    <div class="trade-grid">
+        <!-- Stock Search & Selection -->
+        <div class="card stock-search">
+            <div class="card-header">
+                <h3>Search Stocks</h3>
+            </div>
+            <div class="card-body">
+                <div class="search-box">
+                    <input type="text" id="stockSearch" placeholder="Search by symbol (e.g., AAPL)..." class="form-control">
+                </div>
+                <div id="stockList" class="stock-list">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Details & Trading Form -->
+        <div class="card trade-form-card">
+            <div class="card-header">
+                <h3 id="stockName">Select a Stock</h3>
+            </div>
+            <div class="card-body">
+                <div id="stockDetails" class="stock-details">
+                    <p class="empty-state">Select a stock from the list to view details and trade.</p>
+                </div>
+
+                <div id="tradeForm" class="trade-form" style="display: none;">
+                    <!-- Chart Period Selector -->
+                    <div class="chart-period-selector" style="margin-bottom: 20px; display: flex; gap: 10px; justify-content: center;">
+                        <button type="button" class="period-btn" data-period="1day" onclick="changePeriod('1day')" style="padding: 8px 16px; border: 2px solid #e5e7eb; background: white; border-radius: 6px; cursor: pointer; font-weight: 500; transition: all 0.3s ease;">1 Day</button>
+                        <button type="button" class="period-btn" data-period="1week" onclick="changePeriod('1week')" style="padding: 8px 16px; border: 2px solid #e5e7eb; background: white; border-radius: 6px; cursor: pointer; font-weight: 500; transition: all 0.3s ease;">1 Week</button>
+                        <button type="button" class="period-btn active" data-period="30days" onclick="changePeriod('30days')" style="padding: 8px 16px; border: 2px solid #2563eb; background: #2563eb; color: white; border-radius: 6px; cursor: pointer; font-weight: 500; transition: all 0.3s ease;">30 Days</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quantity">Quantity:</label>
+                        <div class="quantity-input">
+                            <button type="button" class="qty-btn" onclick="decreaseQuantity()">−</button>
+                            <input type="number" id="quantity" min="1" value="1" class="form-control qty-input">
+                            <button type="button" class="qty-btn" onclick="increaseQuantity()">+</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="trade-preview">
+                            <div class="preview-item">
+                                <span>Unit Price:</span>
+                                <span id="unitPrice">$0.00</span>
+                            </div>
+                            <div class="preview-item">
+                                <span>Total Cost/Proceeds:</span>
+                                <span id="totalCost">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" id="buyBtn" class="btn btn-success btn-lg" onclick="executeBuy()">
+                            <i class="fas fa-arrow-down"></i> Buy
+                        </button>
+                        <button type="button" id="sellBtn" class="btn btn-danger btn-lg" onclick="executeSell()">
+                            <i class="fas fa-arrow-up"></i> Sell
+                        </button>
+                    </div>
+
+                    <div id="confirmationMessage" class="message" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Stocks Table -->
+    <div class="card available-stocks">
+        <div class="card-header">
+            <h3>Available Stocks</h3>
+        </div>
+        <div class="card-body">
+            <div class="stocks-table">
+                <div class="table-header">
+                    <div class="table-cell">Symbol</div>
+                    <div class="table-cell">Company</div>
+                    <div class="table-cell">Current Price</div>
+                    <div class="table-cell">Change</div>
+                    <div class="table-cell">Action</div>
+                </div>
+                <div id="stocksTableBody">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const stocksData = {{ stocks | tojson | safe }};
+let selectedStock = null;
+let priceChart = null;
+let chartInterval = null;
+let currentPeriod = '30days';
+
+// Period configurations
+const periodConfig = {
+    '1day': { points: 24, label: '1 Day' },      // 24 hours, 1 point per hour
+    '1week': { points: 42, label: '1 Week' },    // 7 days, 6 points per day
+    '30days': { points: 60, label: '30 Days' }   // 30 days, 2 points per day
+};
+
+// Initialize stock list
+function initializeStocks() {
+    const stockList = document.getElementById('stockList');
+    const stocksTableBody = document.getElementById('stocksTableBody');
+    
+    // Clear existing items
+    stockList.innerHTML = '';
+    stocksTableBody.innerHTML = '';
+    
+    // Populate stock list
+    for (const [symbol, data] of Object.entries(stocksData)) {
+        // List item
+        const listItem = document.createElement('div');
+        listItem.className = 'stock-item';
+        listItem.onclick = () => selectStock(symbol);
+        listItem.innerHTML = `
+            <div class="stock-item-header">
+                <span class="stock-symbol">${symbol}</span>
+                <span class="stock-price">$${data.price.toFixed(2)}</span>
+            </div>
+            <div class="stock-item-name">${data.name}</div>
+            <div class="stock-change ${data.change >= 0 ? 'positive' : 'negative'}">
+                ${data.change >= 0 ? '+' : ''}${data.change.toFixed(2)}%
+            </div>
+        `;
+        stockList.appendChild(listItem);
+        
+        // Table row
+        const row = document.createElement('div');
+        row.className = 'table-row';
+        row.innerHTML = `
+            <div class="table-cell">${symbol}</div>
+            <div class="table-cell">${data.name}</div>
+            <div class="table-cell">$${data.price.toFixed(2)}</div>
+            <div class="table-cell ${data.change >= 0 ? 'profit' : 'loss'}">
+                ${data.change >= 0 ? '+' : ''}${data.change.toFixed(2)}%
+            </div>
+            <div class="table-cell">
+                <button class="btn btn-sm btn-primary" onclick="selectStock('${symbol}')">Trade</button>
+            </div>
+        `;
+        stocksTableBody.appendChild(row);
+    }
+}
+
+function selectStock(symbol) {
+    selectedStock = symbol;
+    const stock = stocksData[symbol];
+    if (!stock) return;
+    
+    // Reset to default period only if chart doesn't exist or symbol changed
+    if (!priceChart) {
+        currentPeriod = '30days';
+    }
+    updatePeriodButtons();
+    
+    // Update stock name
+    document.getElementById('stockName').textContent = `${symbol} - ${stock.name}`;
+    
+    // Show stock details with chart canvas
+    const detailsDiv = document.getElementById('stockDetails');
+    const changePercentage = stock.change >= 0 ? `+${stock.change.toFixed(2)}%` : `${stock.change.toFixed(2)}%`;
+    
+    detailsDiv.innerHTML = `
+        <div class="price-display">
+            <div class="current-price">$${stock.price.toFixed(2)}</div>
+            <div class="price-change ${stock.change >= 0 ? 'positive' : 'negative'}" style="font-size: 1.3rem; font-weight: 700; margin-top: 8px;">
+                ${stock.change >= 0 ? '📈' : '📉'} ${changePercentage}
+            </div>
+        </div>
+        <p class="stock-full-name">${stock.name}</p>
+        <div class="chart-wrapper">
+            <canvas id="stockChart"></canvas>
+        </div>
+    `;
+    
+    // Show trade form
+    document.getElementById('tradeForm').style.display = 'block';
+    document.getElementById('quantity').value = 1;
+    updateTradeCost();
+    
+    // Initialize chart for this stock (only if not already initialized)
+    if (!priceChart) {
+        initChart(symbol, stock.price);
+        startPriceSimulation(symbol);
+    }
+
+    // Scroll to form
+    document.getElementById('tradeForm').scrollIntoView({ behavior: 'smooth' });
+}
+
+function initChart(symbol, startPrice) {
+    if (!startPrice || isNaN(startPrice)) return;
+    
+    // Check if Chart.js is loaded
+    if (typeof Chart === 'undefined') {
+        console.error('Chart.js not loaded');
+        return;
+    }
+
+    // Destroy existing chart if present
+    if (priceChart) {
+        priceChart.destroy();
+        priceChart = null;
+    }
+
+    const chartCanvas = document.getElementById('stockChart');
+    if (!chartCanvas) {
+        console.error('Chart canvas not found');
+        return;
+    }
+
+    const ctx = chartCanvas.getContext('2d');
+    if (!ctx) {
+        console.error('Could not get chart context');
+        return;
+    }
+
+    const config = periodConfig[currentPeriod];
+    const labels = [];
+    const dataPoints = [];
+    const now = Date.now();
+
+    // Seed initial data based on selected period
+    let base = parseFloat(startPrice);
+    for (let i = config.points; i > 0; i--) {
+        const t = new Date(now - i * 1000);
+        labels.push(t.toLocaleTimeString());
+        // small random walk around base
+        base = base * (1 + ((Math.random() - 0.5) * 0.004));
+        dataPoints.push(parseFloat(base.toFixed(2)));
+    }
+
+    try {
+        priceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: symbol,
+                    data: dataPoints,
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37,99,235,0.08)',
+                    pointRadius: 0,
+                    tension: 0.25,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                animation: false,
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        display: false
+                    },
+                    y: {
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + parseFloat(value).toFixed(2);
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0,0,0,0.05)'
+                        }
+                    }
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                }
+            }
+        });
+    } catch (error) {
+        console.error('Error creating chart:', error);
+    }
+}
+
+function pushPriceToChart(price) {
+    if (!priceChart) return;
+    const now = new Date();
+    priceChart.data.labels.push(now.toLocaleTimeString());
+    priceChart.data.datasets[0].data.push(parseFloat(price));
+
+    // Keep data points based on period
+    const config = periodConfig[currentPeriod];
+    if (priceChart.data.labels.length > config.points) {
+        priceChart.data.labels.shift();
+        priceChart.data.datasets[0].data.shift();
+    }
+    priceChart.update('none');
+}
+
+function changePeriod(period) {
+    if (!selectedStock) return;
+    currentPeriod = period;
+    updatePeriodButtons();
+    
+    // Reinitialize chart with new period
+    const stock = stocksData[selectedStock];
+    
+    // Destroy old chart
+    if (priceChart) {
+        priceChart.destroy();
+        priceChart = null;
+    }
+    
+    // Create new chart with new period
+    initChart(selectedStock, stock.price);
+    
+    // Stop current simulation
+    if (chartInterval) {
+        clearInterval(chartInterval);
+        chartInterval = null;
+    }
+    
+    // Start simulation only for 1 day (updates every 3 seconds)
+    if (period === '1day') {
+        startPriceSimulation(selectedStock);
+    }
+}
+
+function updatePeriodButtons() {
+    document.querySelectorAll('.period-btn').forEach(btn => {
+        if (btn.getAttribute('data-period') === currentPeriod) {
+            btn.style.borderColor = '#2563eb';
+            btn.style.background = '#2563eb';
+            btn.style.color = 'white';
+        } else {
+            btn.style.borderColor = '#e5e7eb';
+            btn.style.background = 'white';
+            btn.style.color = '#1f2937';
+        }
+    });
+}
+
+function startPriceSimulation(symbol) {
+    // Only run simulation for 1 day period
+    if (currentPeriod !== '1day') return;
+    
+    // Clear previous interval
+    if (chartInterval) clearInterval(chartInterval);
+
+    if (!stocksData[symbol]) return;
+
+    // Seed current price if missing
+    if (!stocksData[symbol].price) stocksData[symbol].price = 1;
+
+    chartInterval = setInterval(() => {
+        // Simulate small random-walk change
+        const lastPrice = parseFloat(stocksData[symbol].price);
+        const pctChange = (Math.random() - 0.5) * 0.4; // ±0.2%
+        let newPrice = lastPrice * (1 + pctChange / 100);
+        newPrice = Math.max(newPrice, 0.01);
+        newPrice = parseFloat(newPrice.toFixed(2));
+
+        // Update data model and UI
+        stocksData[symbol].price = newPrice;
+
+        // Update displayed price in details
+        const priceEl = document.querySelector('.price-display .current-price');
+        if (priceEl) priceEl.textContent = `$${newPrice.toFixed(2)}`;
+
+        // Update stock item price in list
+        document.querySelectorAll('.stock-item').forEach(item => {
+            if (item.querySelector('.stock-symbol').textContent === symbol) {
+                const priceSpan = item.querySelector('.stock-price');
+                if (priceSpan) priceSpan.textContent = `$${newPrice.toFixed(2)}`;
+            }
+        });
+
+        // Update table price cell
+        document.querySelectorAll('.table-row').forEach(row => {
+            if (row.children[0].textContent.trim() === symbol) {
+                row.children[2].textContent = `$${newPrice.toFixed(2)}`;
+            }
+        });
+
+        // Push to chart
+        pushPriceToChart(newPrice);
+
+        // Recompute trade cost preview
+        updateTradeCost();
+    }, 3000);  // 3 seconds for 1 day view
+}
+
+function increaseQuantity() {
+    const qty = document.getElementById('quantity');
+    qty.value = parseInt(qty.value) + 1;
+    updateTradeCost();
+}
+
+function decreaseQuantity() {
+    const qty = document.getElementById('quantity');
+    if (parseInt(qty.value) > 1) {
+        qty.value = parseInt(qty.value) - 1;
+        updateTradeCost();
+    }
+}
+
+function updateTradeCost() {
+    if (!selectedStock) return;
+    
+    const stock = stocksData[selectedStock];
+    if (!stock) return;
+    
+    const quantity = parseInt(document.getElementById('quantity').value) || 0;
+    const totalCost = stock.price * quantity;
+    
+    document.getElementById('unitPrice').textContent = `$${stock.price.toFixed(2)}`;
+    document.getElementById('totalCost').textContent = `$${totalCost.toFixed(2)}`;
+}
+
+function executeBuy() {
+    if (!selectedStock) return;
+    
+    const quantity = parseInt(document.getElementById('quantity').value);
+    
+    fetch('/api/buy', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            symbol: selectedStock,
+            quantity: quantity
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showMessage('success', `✓ ${data.message}`);
+            setTimeout(() => {
+                location.reload();
+            }, 1500);
+        } else {
+            showMessage('error', `✗ ${data.error}`);
+        }
+    })
+    .catch(error => {
+        showMessage('error', '✗ An error occurred. Please try again.');
+        console.error('Error:', error);
+    });
+}
+
+function executeSell() {
+    if (!selectedStock) return;
+    
+    const quantity = parseInt(document.getElementById('quantity').value);
+    
+    fetch('/api/sell', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            symbol: selectedStock,
+            quantity: quantity
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showMessage('success', `✓ ${data.message}`);
+            setTimeout(() => {
+                location.reload();
+            }, 1500);
+        } else {
+            showMessage('error', `✗ ${data.error}`);
+        }
+    })
+    .catch(error => {
+        showMessage('error', '✗ An error occurred. Please try again.');
+        console.error('Error:', error);
+    });
+}
+
+function showMessage(type, message) {
+    const msgDiv = document.getElementById('confirmationMessage');
+    msgDiv.className = `message alert-${type}`;
+    msgDiv.textContent = message;
+    msgDiv.style.display = 'block';
+    
+    setTimeout(() => {
+        msgDiv.style.display = 'none';
+    }, 3000);
+}
+
+// Search functionality
+document.getElementById('stockSearch').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toUpperCase();
+    const items = document.querySelectorAll('.stock-item');
+    
+    items.forEach(item => {
+        const symbol = item.querySelector('.stock-symbol').textContent;
+        if (symbol.includes(searchTerm)) {
+            item.style.display = 'block';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+});
+
+// Quantity input listener
+document.getElementById('quantity').addEventListener('change', updateTradeCost);
+
+// Cleanup on page unload
+window.addEventListener('beforeunload', function() {
+    if (chartInterval) {
+        clearInterval(chartInterval);
+    }
+    if (priceChart) {
+        priceChart.destroy();
+    }
+});
+
+// Initialize on page load
+initializeStocks();
+</script>
+{% endblock %}

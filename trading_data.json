@@ -1,0 +1,32 @@
+{
+  "users": {
+    "hello": {
+      "username": "hello",
+      "password": "123",
+      "email": "hello@stock-trading.local",
+      "balance": 99817.55,
+      "created_at": "2026-02-04T14:56:25.208361"
+    }
+  },
+  "portfolios": {
+    "hello": {
+      "AAPL": {
+        "quantity": 1,
+        "avg_price": 182.45
+      }
+    }
+  },
+  "transactions": {
+    "hello": [
+      {
+        "id": "tx_1770197206.409678",
+        "symbol": "AAPL",
+        "type": "BUY",
+        "quantity": 1,
+        "price": 182.45,
+        "timestamp": "2026-02-04T14:56:46.409694"
+      }
+    ]
+  },
+  "admin_settings": {}
+}

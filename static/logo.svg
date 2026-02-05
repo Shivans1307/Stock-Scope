@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Background circle -->
+  <circle cx="100" cy="100" r="95" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  
+  <!-- Gradient definitions -->
+  <defs>
+    <linearGradient id="scopeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2563eb;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1e40af;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="chartGradient" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" style="stop-color:#10b981;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#34d399;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Crosshair/Scope circle -->
+  <circle cx="100" cy="100" r="70" fill="none" stroke="url(#scopeGradient)" stroke-width="3" opacity="0.8"/>
+  <circle cx="100" cy="100" r="50" fill="none" stroke="url(#scopeGradient)" stroke-width="2" opacity="0.6"/>
+  <circle cx="100" cy="100" r="30" fill="none" stroke="url(#scopeGradient)" stroke-width="2" opacity="0.4"/>
+  
+  <!-- Crosshair lines -->
+  <line x1="50" y1="100" x2="150" y2="100" stroke="url(#scopeGradient)" stroke-width="2" opacity="0.5"/>
+  <line x1="100" y1="50" x2="100" y2="150" stroke="url(#scopeGradient)" stroke-width="2" opacity="0.5"/>
+  
+  <!-- Center dot -->
+  <circle cx="100" cy="100" r="8" fill="url(#scopeGradient)"/>
+  
+  <!-- Rising chart lines -->
+  <g stroke="url(#chartGradient)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left point -->
+    <circle cx="75" cy="115" r="4" fill="url(#chartGradient)"/>
+    
+    <!-- Middle point -->
+    <circle cx="100" cy="85" r="4" fill="url(#chartGradient)"/>
+    
+    <!-- Right point -->
+    <circle cx="125" cy="65" r="4" fill="url(#chartGradient)"/>
+    
+    <!-- Connecting lines -->
+    <path d="M 75 115 L 100 85 L 125 65"/>
+  </g>
+  
+  <!-- Scope reflection/highlight -->
+  <circle cx="75" cy="75" r="15" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.3"/>
+  
+  <!-- Top text styling would go here in actual use -->
+</svg>
